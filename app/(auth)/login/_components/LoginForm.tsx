@@ -1,5 +1,5 @@
 "use client";
-import { GithubIcon, Loader } from "lucide-react";
+import { GithubIcon, Loader, Loader2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -10,13 +10,17 @@ import {
 } from "@/components/ui/card";
 import { authClient } from "@/lib/auth-client";
 
-import React, { useTransition } from "react";
+import React, { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useRouter } from "next/navigation";
 
 function LoginForm() {
   const [githubPending, startGithubTransition] = useTransition();
+  const [emailPending, startEmailTransition] = useTransition();
+  const router = useRouter();
+  const [email, setEmail] = useState("");
 
   async function signInwithGithub() {
     startGithubTransition(async () => {
@@ -25,10 +29,28 @@ function LoginForm() {
         callbackURL: "/",
         fetchOptions: {
           onSuccess: () => {
-            toast.success("Signed in eith Github, you will be redirected...");
+            toast.success("Signed in with Github, you will be redirected...");
           },
           onError: (error) => {
             toast.error("Internal server error.");
+          },
+        },
+      });
+    });
+  }
+
+  function signInwithEmail() {
+    startEmailTransition(async () => {
+      await authClient.emailOtp.sendVerificationOtp({
+        email: email,
+        type: "sign-in",
+        fetchOptions: {
+          onSuccess: () => {
+            toast.success("Email sent");
+            router.push(`/verify-request?email=${email}`);
+          },
+          onError: () => {
+            toast.error("Error sending email");
           },
         },
       });
@@ -70,9 +92,25 @@ function LoginForm() {
         <div className="grid gap-3 ">
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>
-            <Input type="email" />
+            <Input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </div>
-          <Button>Continue with Email</Button>
+          <Button onClick={signInwithEmail} disabled={emailPending}>
+            {emailPending ? (
+              <>
+                <Loader2 className="size-4 animate-spin" />
+                <span>Loading...</span>
+              </>
+            ) : (
+              <>
+                <Send className="size-4" />
+                <span>Continue with Email</span>
+              </>
+            )}
+          </Button>
         </div>
       </CardContent>
     </Card>

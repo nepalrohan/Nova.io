@@ -1,0 +1,31 @@
+import 'server-only';
+
+import arcjet, {
+  detectBot,
+  fixedWindow,
+  protectSignup,
+  sensitiveInfo,
+  shield,
+  slidingWindow,
+} from "@arcjet/next";
+import { env } from "./env";
+
+export {
+  detectBot,
+  fixedWindow,
+  protectSignup,
+  sensitiveInfo,
+  shield,
+  slidingWindow,
+};
+
+export default arcjet({
+  key: env.ARCJET_KEY,
+  characteristics: ["fingerprint"],
+  //   define base rules here can be also empty if dont have base rules hai ta kta ho !
+  rules: [
+    shield({
+      mode: "LIVE",
+    }),
+  ],
+});
